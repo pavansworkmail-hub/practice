@@ -2,4 +2,4 @@ global_settings:
   setup_lb: true
 
 database_config:
-  target_host: "16.112.32.39"
+  target_host: "13.204.46.185"
