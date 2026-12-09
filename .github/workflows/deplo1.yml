@@ -1,10 +1,34 @@
-name: Hello World
-on: workflow_dispatch
+name: deploy1 
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_cloud:
+        description: 'Select the target cloud environment'
+        required: true
+        type: choice
+        options:
+          - aws
+          - gcp
 
 jobs:
-  greet:
+  deploy:
+    name: Deploy to ${{ github.event.inputs.target_cloud }}
     runs-on: ubuntu-latest
-    steps:
-      - name: Print message
-        run: echo "Hello from $(hostname) on $(date)"
 
+    steps:
+      - name: Print Run Details
+        run: |
+          echo "Triggered by: ${{ github.actor }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Target cloud: ${{ github.event.inputs.target_cloud }}"
+          echo "Runner time: $(date -u)"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Repo Files
+        run: |
+          pwd
+          ls -la
+          ls -la inventory/${{ github.event.inputs.target_cloud }}
