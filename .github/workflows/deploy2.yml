@@ -1,11 +1,45 @@
-name: On Main Push
+name: Deploy Infrastructure
+
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      target_cloud:
+        description: 'Select the target cloud environment'
+        required: true
+        type: choice
+        options:
+          - aws
+          - gcp
 
 jobs:
-  check:
+  deploy:
+    name: Deploy to ${{ github.event.inputs.target_cloud }}
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: ls -la
+      - name: Print Run Details
+        run: |
+          echo "Triggered by: ${{ github.actor }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Target cloud: ${{ github.event.inputs.target_cloud }}"
+          echo "Runner time: $(date -u)"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Repo Files
+        run: |
+          ls -la
+          cat inventory/${{ github.event.inputs.target_cloud }}/infrastructure.yml
+
+      - name: Configure AWS Credentials
+        if: ${{ github.event.inputs.target_cloud == 'aws' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-2
+
+      - name: Verify AWS Login
+        if: ${{ github.event.inputs.target_cloud == 'aws' }}
+        run: aws sts get-caller-identity
