@@ -1,8 +1,25 @@
+name: Deploy Infrastructure
+
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'app/**'
+  workflow_dispatch:
+    inputs:
+      target_cloud:
+        description: 'Select the target cloud environment'
+        required: true
+        type: choice
+        options:
+          - aws
+          - gcp
 
+jobs:
+  deploy:
+    name: Deploy to ${{ github.event.inputs.target_cloud }}
+    runs-on: ubuntu-latest
 
+    steps:
+      - name: Print Run Details
+        run: |
+          echo "Triggered by: ${{ github.actor }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Target cloud: ${{ github.event.inputs.target_cloud }}"
+          echo "Runner time: $(date -u)"
