@@ -1,0 +1,14 @@
+---
+- name: 1. Base Configuration (All Nodes)
+  hosts: all
+  become: yes
+  tasks:
+    - name: Update apt cache and upgrade packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Set dynamic hostname
+      hostname:
+        name: "{{ inventory_hostname }}"
