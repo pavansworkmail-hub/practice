@@ -1,0 +1,28 @@
+---
+- name: 1. Base Configuration (All Nodes)
+  hosts: all
+  become: yes
+  tasks:
+    - name: Update apt cache and upgrade packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Set dynamic hostname
+      hostname:
+        name: "{{ inventory_hostname }}"
+
+- name: 3. Docker Provisioning
+  hosts: frontend
+  become: yes
+  tasks:
+    - name: Install curl and certificates
+      apt:
+        name: ['curl', 'ca-certificates']
+        state: present
+
+    - name: Install Docker
+      shell: curl -fsSL https://get.docker.com | sh
+      args:
+        creates: /usr/bin/docker
