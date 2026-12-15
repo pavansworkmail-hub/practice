@@ -9,4 +9,4 @@ frontend_config:
     - "3.110.122.180"
 
 lb_config:
-  target_host: "3.110.122.180"
+  target_host: "13.204.83.45"
