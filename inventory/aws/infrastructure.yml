@@ -2,11 +2,11 @@ global_settings:
   setup_lb: true
 
 database_config:
-  target_host: "13.232.232.249"
+  target_host: "3.110.122.180"
 
 frontend_config:
   target_hosts:
-    - "13.232.232.249"
+    - "3.110.122.180"
 
 lb_config:
-  target_host: "13.232.232.249"
+  target_host: "3.110.122.180"
