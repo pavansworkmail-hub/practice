@@ -80,5 +80,5 @@ jobs:
         run: |
           cd workflow-scripts
           pwd
-          ansible all -i inventory.ini -m ping
-          ansible-playbook -i inventory.ini playbook.yml -e "@../inventory/${{ github.event.inputs.target_cloud }}/infrastructure.yml"
+          ansible all -i inventory.ini -u ubuntu-m ping
+          ansible-playbook -i inventory.ini -u ubuntu playbook.yml -e "@../inventory/${{ github.event.inputs.target_cloud }}/infrastructure.yml"
