@@ -1,4 +1,4 @@
-name: Deploy Infrastructure
+name: Deploy 6
 
 on:
   workflow_dispatch:
