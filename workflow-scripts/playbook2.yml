@@ -64,3 +64,15 @@
       systemd:
         name: docker
         state: restarted
+        
+    - name: Show Docker restart time
+      command: systemctl show docker -p ActiveEnterTimestamp --value
+      register: docker_ts
+      listen: Restart Docker
+
+    - name: Print Docker restart time
+      debug:
+        msg: "Docker restarted at: {{ docker_ts.stdout }}"
+      listen: Restart Docker
+    
+    
