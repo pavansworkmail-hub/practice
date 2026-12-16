@@ -7,6 +7,8 @@ database_config:
 frontend_config:
   target_hosts:
     - "13.201.4.182"
+  container_port: 3000
 
 lb_config:
   target_host: "13.126.158.47"
+  domain_name: "13.126.158.47"
