@@ -1,0 +1,87 @@
+---
+- name: 1. Base Configuration (All Nodes)
+  hosts: all
+  become: yes
+  tasks:
+    - name: Update apt cache and upgrade packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Set dynamic hostname
+      hostname:
+        name: "{{ inventory_hostname }}"
+
+- name: 3. Docker Provisioning
+  hosts: frontend
+  become: yes
+  tasks:
+    - name: Install curl and certificates
+      apt:
+        name: ['curl', 'ca-certificates']
+        state: present
+
+    - name: Install Docker
+      shell: curl -fsSL https://get.docker.com | sh
+      args:
+        creates: /usr/bin/docker
+
+    - name: Ensure Docker service is running
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Ensure /etc/docker directory exists
+      file:
+        path: /etc/docker
+        state: directory
+
+    - name: Configure Docker log rotation limits
+      copy:
+        dest: /etc/docker/daemon.json
+        content: |
+          {
+            "log-driver": "json-file",
+            "log-opts": {
+              "max-size": "50m",
+              "max-file": "3"
+            }
+          }
+      notify: Restart Docker
+
+    - name: Setup weekly Docker system prune cron job
+      cron:
+        name: "Docker system prune"
+        minute: "0"
+        hour: "2"
+        weekday: "0"
+        job: '/usr/bin/docker system prune -af --filter "until=168h"'
+
+  handlers:
+    - name: Restart Docker
+      systemd:
+        name: docker
+        state: restarted
+
+- name: 4. Load Balancer Provisioning (Native Nginx)
+  hosts: loadbalancer
+  become: yes
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Ensure Nginx is running
+      systemd:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Deploy base HTTP Nginx configuration
+      template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/sites-available/frontend
+    
