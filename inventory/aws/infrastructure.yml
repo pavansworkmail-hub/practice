@@ -3,6 +3,7 @@ global_settings:
 
 database_config:
   target_host: "13.201.193.85"
+  pg_version: 15
 
 frontend_config:
   target_hosts:
