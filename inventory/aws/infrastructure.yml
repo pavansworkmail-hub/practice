@@ -2,14 +2,14 @@ global_settings:
   setup_lb: true
 
 database_config:
-  target_host: "13.201.193.85"
+  target_host: "43.204.234.168"
   pg_version: 15
 
 frontend_config:
   target_hosts:
-    - "3.108.55.210"
+    - "15.252.17.60"
   container_port: 3000
 
 lb_config:
-  target_host: "13.203.207.48"
-  domain_name: "13.203.207.48"
+  target_host: "43.204.111.129"
+  domain_name: "43.204.111.129"
