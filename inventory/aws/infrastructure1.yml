@@ -1,0 +1,25 @@
+global_settings:
+  setup_lb: true
+
+database_config:
+  target_host: "<YOUR_DB_IP>"
+  pg_version: "15"
+  whitelisted_ips:
+    - "<YOUR_FRONTEND_IP>/32"
+  max_connections: 200
+  shared_buffers: "512MB"
+  effective_cache_size: "1GB"
+  work_mem: "16MB"
+  maintenance_work_mem: "128MB"
+  log_min_duration_statement: 10000
+  log_connections: "off"
+  log_disconnections: "off"
+
+frontend_config:
+  target_hosts:
+    - "<YOUR_FRONTEND_IP>"
+  container_port: 3000
+
+lb_config:
+  target_host: "<YOUR_LB_IP>"
+  domain_name: "<YOUR_LB_IP>"
