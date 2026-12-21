@@ -2,10 +2,10 @@ global_settings:
   setup_lb: true
 
 database_config:
-  target_host: "43.204.234.168"
+  target_host: "13.127.222.220"
   pg_version: "15"
   whitelisted_ips:
-    - "15.252.17.60/32"
+    - "3.110.47.145/32"
   max_connections: 200
   shared_buffers: "512MB"
   effective_cache_size: "1GB"
@@ -17,9 +17,9 @@ database_config:
 
 frontend_config:
   target_hosts:
-    - "15.252.17.60"
+    - "3.110.47.145"
   container_port: 3000
 
 lb_config:
-  target_host: "43.204.111.129"
-  domain_name: "43.204.111.129>"
+  target_host: "15.207.222.42"
+  domain_name: "15.207.222.42"
