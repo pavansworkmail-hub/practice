@@ -81,6 +81,8 @@ jobs:
           ANSIBLE_REMOTE_USER: ubuntu
           ANSIBLE_HOST_KEY_CHECKING: 'False'
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          STORAGE_ACCESS_KEY: ${{ secrets.STORAGE_ACCESS_KEY }}
+          STORAGE_SECRET_KEY: ${{ secrets.STORAGE_SECRET_KEY }}
         run: |
           cd workflow-scripts
           pwd
