@@ -94,6 +94,30 @@
         name: "postgresql-{{ database_config.pg_version }}"
         selection: hold
 
+    - name: Install Rclone
+      apt:
+        name: rclone
+        state: present
+      when: database_config.enable_backups | bool
+
+    - name: Deploy Database Backup Script
+      template:
+        src: pg_backup.sh.j2
+        dest: /usr/local/bin/pg_backup.sh
+        mode: '0700'
+        owner: root
+        group: root
+      when: database_config.enable_backups | bool
+
+    - name: Schedule daily backup Cron Job
+      cron:
+        name: "Postgres Cloud Backup"
+        minute: "{{ database_config.backup_cron_minute }}"
+        hour: "{{ database_config.backup_cron_hour }}"
+        job: "/usr/local/bin/pg_backup.sh > /var/log/pg_backup.log 2>&1"
+        user: root
+      when: database_config.enable_backups | bool
+
   handlers:
     - name: Restart Postgres
       systemd:
