@@ -1,0 +1,40 @@
+#!/bin/bash
+# pg_backup.sh - Cloud-Agnostic PostgreSQL Backup for Multiple DBs
+
+set -e
+
+TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
+
+# --- Rclone Dynamic Configuration ---
+export RCLONE_CONFIG_MYREMOTE_TYPE="s3"
+export RCLONE_CONFIG_MYREMOTE_PROVIDER="{{ database_config.backup_provider }}"
+export RCLONE_CONFIG_MYREMOTE_ENDPOINT="{{ database_config.backup_endpoint }}"
+export RCLONE_CONFIG_MYREMOTE_REGION="{{ database_config.backup_region }}"
+export RCLONE_CONFIG_MYREMOTE_ACCESS_KEY_ID="{{ lookup('env', 'STORAGE_ACCESS_KEY') }}"
+export RCLONE_CONFIG_MYREMOTE_SECRET_ACCESS_KEY="{{ lookup('env', 'STORAGE_SECRET_KEY') }}"
+
+# --- Ansible dynamically builds this bash array ---
+DATABASES=(
+{% for db in database_config.db_names %}
+  "{{ db }}"
+{% endfor %}
+)
+
+# Loop through each database in the array
+for DB_NAME in "${DATABASES[@]}"; do
+    echo "Starting backup for ${DB_NAME}..."
+    BACKUP_FILE="/tmp/${DB_NAME}_${TIMESTAMP}.sql.gz"
+
+    # 1. Dump and compress the specific database
+    sudo -u postgres pg_dump ${DB_NAME} | gzip > ${BACKUP_FILE}
+
+    # 2. Upload to the cloud (Each DB goes to its own sub-folder in S3)
+    /usr/bin/rclone copy ${BACKUP_FILE} myremote:{{ database_config.backup_bucket }}/backups/${DB_NAME}/
+
+    # 3. Clean up the local compressed file
+    rm ${BACKUP_FILE}
+
+    echo "Successfully backed up and uploaded ${DB_NAME}."
+done
+
+echo "All database backups completed successfully."
