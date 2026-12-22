@@ -30,7 +30,7 @@ jobs:
       - name: Verify Repo Files
         run: |
           ls -la
-          cat inventory/${{ github.event.inputs.target_cloud }}/infrastructure.yml
+          cat inventory/${{ github.event.inputs.target_cloud }}/infrastructure1.yml
 
       - name: Configure AWS Credentials
         if: ${{ github.event.inputs.target_cloud == 'aws' }}
