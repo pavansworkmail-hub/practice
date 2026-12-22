@@ -14,10 +14,9 @@ database_config:
   log_min_duration_statement: 10000
   log_connections: "off"
   log_disconnections: "off"
-
   enable_backups: true
-    db_names:
-      - "app_db"
+  db_names:
+    - "app_db"
   backup_bucket: "legacore-databackup/postgres"
   backup_provider: "AWS"
   backup_endpoint: ""
